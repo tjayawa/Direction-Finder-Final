@@ -1,14 +1,11 @@
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import javax.swing.*;
 import javax.swing.text.*;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.FlatClientProperties;
-import java.util.Random;
+import java.util.ArrayList;
 
 public class DirectionFinder {
 
@@ -16,8 +13,7 @@ public class DirectionFinder {
         public JTextField name;
         public JTextField latitude;
         public JTextField longitude;
-        private SDialog search = null;
-        private Random rand = new Random();
+        private static SDialog search = null;
 
         public LTPanel (String labelName) {
             setLayout(new GridLayout(2, 2, 10, 10));
@@ -27,9 +23,9 @@ public class DirectionFinder {
             JButton fetchLocation = new JButton(ico);
             fetchLocation.setToolTipText("Fetch Location");
             fetchLocation.addActionListener(e -> {
-                boolean online = isOnline();
-                if (search == null && online) {
-                    search = new SDialog();
+                if (search == null) {
+                    Window frame = SwingUtilities.getWindowAncestor(this);
+                    search = new SDialog(frame);
                 }
             });
             extra.add(panelName, BorderLayout.LINE_END);
@@ -47,13 +43,16 @@ public class DirectionFinder {
         }
 
         private class SDialog extends JDialog {
-            public SDialog() {
-                super();
+            public SDialog(Window parent) {
+                super(parent);
                 setTitle("Search");
+
                 JPanel top = new JPanel(new BorderLayout());
                 JPanel buttons = new JPanel(new GridLayout(1, 2));
-                ULButton ulButton = new ULButton();
-                ImageIcon ico = new ImageIcon("res/Search.png");
+                ImageIcon ico = new ImageIcon("res/YourLocation.png");
+                JButton ulButton = new JButton(ico);
+                ulButton.setToolTipText("Your Location");
+                ico = new ImageIcon("res/Search.png");
                 JButton sButton = new JButton(ico);
                 sButton.setToolTipText("Search for Location");
                 JTextField sBar = new JTextField();
@@ -62,23 +61,26 @@ public class DirectionFinder {
                 top.add(buttons, BorderLayout.LINE_END);
                 top.add(sBar, BorderLayout.CENTER);
                 add(top, BorderLayout.NORTH);
+
                 JPanel bottom = new JPanel(new BorderLayout());
-                JLabel error = new JLabel();
+                JLabel error = new JLabel("", SwingConstants.CENTER);
                 error.setForeground(Color.red);
+                error.setFont(error.getFont().deriveFont(Font.BOLD));
                 JButton locate = new JButton("Locate");
                 locate.setFont(locate.getFont().deriveFont(25.0f));
                 bottom.add(locate, BorderLayout.LINE_END);
                 bottom.add(error, BorderLayout.CENTER);
                 add(bottom, BorderLayout.SOUTH);
+
                 DefaultListModel<Location> locationsModel = new DefaultListModel<>();
                 JList<Location> locationsList = new JList<>(locationsModel);
                 locationsList.setCellRenderer((jList, location, index, isSelected, cellHasFocus) -> {
                     JPanel panel = new JPanel(new GridLayout(2, 1));
                     JLabel name = new JLabel(location.getName());
                     name.setFont(name.getFont().deriveFont(15.0f));
-                    JLabel info = new JLabel(location.toString());
+                    JLabel info = new JLabel(location.getAddress());
                     info.setFont(info.getFont().deriveFont(10.0f));
-                    info.setForeground(Color.lightGray);
+                    info.setForeground(Color.gray);
 
                     panel.add(name);
                     panel.add(info);
@@ -91,31 +93,50 @@ public class DirectionFinder {
                 });
                 JScrollPane scrollPane = new JScrollPane(locationsList);
                 add(scrollPane, BorderLayout.CENTER);
+
+                ulButton.addActionListener(e -> {
+                    try {
+                        Location user = GoogleMaps.findUser();
+                        name.setText(user.getName());
+                        latitude.setText(String.format("%.8g", user.getLatitude()));
+                        longitude.setText(String.format("%.8g", user.getLongitude()));
+                        dispose();
+                    } catch (Exception ex) {
+                        error.setText(ex.getMessage());
+                    }
+                });
                 locate.addActionListener(e -> {
                     if (!locationsList.isSelectionEmpty()) {
                         Location location = locationsList.getSelectedValue();
                         name.setText(location.getName());
-                        latitude.setText(location.getLatitudeString());
-                        longitude.setText(location.getLongitudeString());
+                        latitude.setText(String.format("%.8g", location.getLatitude()));
+                        longitude.setText(String.format("%.8g", location.getLongitude()));
                         dispose();
                     } else {
-                        error.setText("Add and Choose items in List");
+                        if (locationsModel.isEmpty()) {
+                            error.setText("Search for Locations");
+                        } else {
+                            error.setText("Select from the Locations");
+                        }
                     }
                 });
                 sButton.addActionListener(e -> {
                     if (!sBar.getText().matches("\\s*")) {
-                        double la = 90 * rand.nextDouble();
-                        la = rand.nextBoolean() ? la : la * -1;
-                        double lo = 180 * rand.nextDouble();
-                        la = rand.nextBoolean() ? la : la * -1;
-                        Location location = new Location(la, lo);
-                        location.setName(sBar.getText());
-                        locationsModel.addElement(location);
-                        sBar.setText("");
+                        ArrayList<Location> locations = null;
+                        try {
+                            locations = GoogleMaps.search(sBar.getText());
+                            locationsModel.clear();
+                            for (Location location : locations) {
+                                locationsModel.addElement(location);
+                            }
+                        } catch (Exception ex) {
+                            error.setText(ex.getMessage());
+                        }
                     } else {
                         error.setText("Put text in search Bar");
                     }
                 });
+
                 setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
                 addWindowListener(new WindowAdapter() {
                     @Override
@@ -124,20 +145,9 @@ public class DirectionFinder {
                     }
                 });
                 setSize(400, 400);
-                setLocation(LTPanel.this.getX() + 400, LTPanel.this.getY() + 410);
+                Point location = parent.getLocation();
+                setLocation(location.x + LTPanel.this.getX(),  location.y + LTPanel.this.getY() + 74);
                 setVisible(true);
-            }
-
-            private class ULButton extends JButton {
-                public ULButton() {
-                    ImageIcon ico = new ImageIcon("res/YourLocation.png");
-                    super(ico);
-                    setToolTipText("Your Location");
-                    addActionListener(e -> {
-                        name.setText("Hi User");
-                        dispose();
-                    });
-                }
             }
 
             @Override
@@ -166,8 +176,6 @@ public class DirectionFinder {
             JPanel containerPanel = new JPanel(new GridLayout(1, 2, 10, 0));
 
             JPanel leftPanel = new JPanel(new BorderLayout());
-
-            JTabbedPane tabs = new JTabbedPane();
 
             JPanel textPanel = new JPanel(new BorderLayout());
             JPanel inputPanel = new JPanel(new GridLayout(3, 1, 0, 20));
@@ -198,8 +206,10 @@ public class DirectionFinder {
                     Component c = super.getListCellRendererComponent(
                             list, value, index, isSelected, cellHasFocus);
 
+                    c.setFont(c.getFont().deriveFont(Font.BOLD));
+
                     if (value != null && value.toString().startsWith("Error")) {
-                        c.setForeground(Color.decode("#822b24"));
+                        c.setForeground(Color.RED);
                     } else if (value != null && value.toString().startsWith("Warning")){
                         c.setForeground(Color.decode("#cfa730"));
                     } else {
@@ -227,9 +237,7 @@ public class DirectionFinder {
             JPanel mapPanel = new JPanel();
             mapPanel.setBackground(Color.decode("#F5F5DC"));
 
-            leftPanel.add(tabs, BorderLayout.CENTER);
-            tabs.addTab("Text", textPanel);
-            tabs.addTab("Map", mapPanel);
+            leftPanel.add(textPanel, BorderLayout.CENTER);
 
             JPanel rightPanel = new JPanel(new BorderLayout());
 
@@ -264,6 +272,7 @@ public class DirectionFinder {
 
             reset.addActionListener(e -> {
                 bearingText.setText("Enter Coordinates for Bearing");
+                bearingText.setVisible(true);
                 bearingResult.setText("");
                 startInput.reset();
                 endInput.reset();
@@ -281,6 +290,7 @@ public class DirectionFinder {
                 boolean eNameNotBlank = !endInput.name.getText().isBlank();
                 scrollPane.setVisible(false);
                 errorModel.clear();
+                bearingText.setVisible(true);
                 if (sIsLatitude && sIsLongitude && eIsLatitude && eIsLongitude) {
                     Location start = Location.parseLocation(
                             startInput.latitude.getText(), startInput.longitude.getText());
@@ -289,12 +299,12 @@ public class DirectionFinder {
                     if (sNameNotBlank && eNameNotBlank) {
                         start.setName(startInput.name.getText().trim());
                         end.setName(endInput.name.getText().trim());
+                        bearingText.setText(String.format("%s to %s", start.getName(), end.getName()));
                     } else {
                         scrollPane.setVisible(true);
+                        bearingText.setVisible(false);
                     }
                     double bearing = Bearing.calculate(start, end);
-                    bearingText.setText((sNameNotBlank && eNameNotBlank) ? String.format("%s to %s",
-                            start.getName(), end.getName()) : "");
                     bearingResult.setText(Bearing.format(bearing));
                     compass.setBearing(bearing);
                     compass.repaint();
@@ -315,7 +325,6 @@ public class DirectionFinder {
                     errorModel.addElement("Error: Enter Longitude for End Location");
                 }
                 if (!sNameNotBlank || !eNameNotBlank) {
-                    scrollPane.setVisible(true);
                     if (!sNameNotBlank) {
                         errorModel.addElement("Warning: Add Start Location Name");
                     }
@@ -327,14 +336,5 @@ public class DirectionFinder {
 
             frame.add(containerPanel);
         });
-    }
-
-    public static boolean isOnline() {
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress("8.8.8.8", 53), 1500);
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
     }
 }
