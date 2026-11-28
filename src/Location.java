@@ -17,21 +17,25 @@ public class Location {
         }
     }
 
+    public Location(double latitude, double longitude, String name) {
+        this(latitude, longitude);
+        this.name = name;
+    }
+
+    public Location(double latitude, double longitude, String name, String address) {
+        this(latitude, longitude, name);
+        this.address = address;
+    }
+
     public double getLatitude() {return this.latitude;}
 
     public double getLongitude() {return this.longitude;}
-
-    public String getLatitudeString() {return Double.toString(this.latitude);}
-
-    public String getLongitudeString() {return Double.toString(this.longitude);}
 
     public String getName() {return this.name;}
 
     public void setName(String name) {this.name = name;}
 
     public String getAddress() {return this.address;}
-
-    public void setAddress(String address) {this.address = address;}
 
     public static boolean isLatitude(String input) {
         try {
