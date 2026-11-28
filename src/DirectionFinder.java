@@ -6,6 +6,7 @@ import javax.swing.text.*;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.util.ArrayList;
+import java.net.URL;
 
 public class DirectionFinder {
 
@@ -19,7 +20,7 @@ public class DirectionFinder {
             setLayout(new GridLayout(2, 2, 10, 10));
             JPanel extra = new JPanel(new BorderLayout());
             JLabel panelName = new JLabel(labelName + " Location", SwingConstants.CENTER);
-            ImageIcon ico = new ImageIcon("res/Pin.png");
+            ImageIcon ico = new ImageIcon((URL) getClass().getResource("res/Pin.png"));
             JButton fetchLocation = new JButton(ico);
             fetchLocation.setToolTipText("Fetch Location");
             fetchLocation.addActionListener(e -> {
@@ -49,10 +50,10 @@ public class DirectionFinder {
 
                 JPanel top = new JPanel(new BorderLayout());
                 JPanel buttons = new JPanel(new GridLayout(1, 2));
-                ImageIcon ico = new ImageIcon("res/YourLocation.png");
+                ImageIcon ico = new ImageIcon((URL) getClass().getResource("/res/YourLocation.png"));
                 JButton ulButton = new JButton(ico);
                 ulButton.setToolTipText("Your Location");
-                ico = new ImageIcon("res/Search.png");
+                ico = new ImageIcon((URL) getClass().getResource("res/Search.png"));
                 JButton sButton = new JButton(ico);
                 sButton.setToolTipText("Search for Location");
                 JTextField sBar = new JTextField();
