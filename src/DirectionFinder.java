@@ -24,8 +24,10 @@ public class DirectionFinder {
             JButton fetchLocation = new JButton(ico);
             fetchLocation.setToolTipText("Fetch Location");
             fetchLocation.addActionListener(e -> {
-                if (search == null) {
-                    Window frame = SwingUtilities.getWindowAncestor(this);
+                Window frame = SwingUtilities.getWindowAncestor(this);
+                SecretKeyManager.clearApiKey();
+                String apiKey = SecretKeyManager.getApiKey(frame);
+                if (search == null && apiKey != null) {
                     search = new SDialog(frame);
                 }
             });
