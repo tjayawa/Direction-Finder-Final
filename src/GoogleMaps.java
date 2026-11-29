@@ -7,8 +7,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class GoogleMaps {
+
     public static Location findUser() throws RuntimeException {
-        String apiKey = "AIzaSyCqa1mRBojVFaC0FnoRnmwHFxkxDeEdlzE";
+        String apiKey = System.getenv("MY_API_KEY");
+        if (apiKey == null ) {
+            throw new RuntimeException("Need Google API Key, Refer to GitHub");
+        }
         String url = "https://www.googleapis.com/geolocation/v1/geolocate?key=" + apiKey;
 
         String jsonPayLoad = """
@@ -40,7 +44,10 @@ public class GoogleMaps {
     }
 
     public static ArrayList<Location> search(String item) throws Exception {
-        String apiKey = "AIzaSyCqa1mRBojVFaC0FnoRnmwHFxkxDeEdlzE";
+        String apiKey = System.getenv("MY_API_KEY");
+        if (apiKey == null ) {
+            throw new RuntimeException("Need Google API Key, Refer to GitHub");
+        }
         String url = "https://places.googleapis.com/v1/places/:searchText";
 
         Location user = GoogleMaps.findUser();
