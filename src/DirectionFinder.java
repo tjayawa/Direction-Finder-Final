@@ -10,21 +10,30 @@ import java.net.URL;
 
 public class DirectionFinder {
 
+
+    /*
+    I wanted to Generalize the input of Location through this LTPanel
+     */
     private static class LTPanel extends JPanel {
+        //Text fields are made public to easily get Text in main
         public JTextField name;
         public JTextField latitude;
         public JTextField longitude;
+        //Ensures that only one SDialog is open at a time
         private static SDialog search = null;
 
         public LTPanel (String labelName) {
+            //gaps for breathing room
             setLayout(new GridLayout(2, 2, 10, 10));
             JPanel extra = new JPanel(new BorderLayout());
             JLabel panelName = new JLabel(labelName + " Location", SwingConstants.CENTER);
             ImageIcon ico = new ImageIcon((URL) getClass().getResource("res/Pin.png"));
+            //For those who are too lazy to type coordinates
             JButton fetchLocation = new JButton(ico);
             fetchLocation.setToolTipText("Fetch Location");
             fetchLocation.addActionListener(e -> {
                 Window frame = SwingUtilities.getWindowAncestor(this);
+                //SDialog needs ApiKey to function
                 String apiKey = SecretKeyManager.getApiKey(frame);
                 if (search == null && apiKey != null) {
                     search = new SDialog(frame);
@@ -44,6 +53,7 @@ public class DirectionFinder {
             add(longitude);
         }
 
+        //Further simplify fetching location
         private class SDialog extends JDialog {
             public SDialog(Window parent) {
                 super(parent);
@@ -76,6 +86,7 @@ public class DirectionFinder {
 
                 DefaultListModel<Location> locationsModel = new DefaultListModel<>();
                 JList<Location> locationsList = new JList<>(locationsModel);
+                //Rendered this way for Ease of User experience
                 locationsList.setCellRenderer((jList, location, index, isSelected, cellHasFocus) -> {
                     JPanel panel = new JPanel(new GridLayout(2, 1));
                     JLabel name = new JLabel(location.getName());
@@ -102,6 +113,7 @@ public class DirectionFinder {
                         name.setText(user.getName());
                         latitude.setText(String.format("%.8g", user.getLatitude()));
                         longitude.setText(String.format("%.8g", user.getLongitude()));
+                        //Text fields are filled, so SDialog's job is done
                         dispose();
                     } catch (Exception ex) {
                         error.setText(ex.getMessage());
@@ -113,6 +125,7 @@ public class DirectionFinder {
                         name.setText(location.getName());
                         latitude.setText(String.format("%.8g", location.getLatitude()));
                         longitude.setText(String.format("%.8g", location.getLongitude()));
+                        //Text fields are filled, so SDialog's job is done
                         dispose();
                     } else {
                         if (locationsModel.isEmpty()) {
@@ -139,6 +152,7 @@ public class DirectionFinder {
                     }
                 });
 
+                //Ensures that more SDialog can be created by making search null
                 setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
                 addWindowListener(new WindowAdapter() {
                     @Override
@@ -148,6 +162,7 @@ public class DirectionFinder {
                 });
                 setSize(400, 400);
                 Point location = parent.getLocation();
+                //Set to appear under the button it was spawned from
                 setLocation(location.x + LTPanel.this.getX(),  location.y + LTPanel.this.getY() + 74);
                 setVisible(true);
             }
@@ -167,6 +182,7 @@ public class DirectionFinder {
     }
 
     public static void main(String[] args) {
+        //Allow FlatLaf to be used by all the Javax Objects
         FlatLightLaf.setup();
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("DirectionFinder");
@@ -175,16 +191,22 @@ public class DirectionFinder {
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
 
+            //Made this a grid Layout to Separate the Input and Output Panels
             JPanel containerPanel = new JPanel(new GridLayout(1, 2, 10, 0));
 
             JPanel leftPanel = new JPanel(new BorderLayout());
 
+            //Originally I wanted to have a mapPanel as well
+            //That's why this redundant textPanel is here
             JPanel textPanel = new JPanel(new BorderLayout());
+            //vgap is added for cleaner design
             JPanel inputPanel = new JPanel(new GridLayout(3, 1, 0, 20));
             LTPanel startInput = new LTPanel("Start");
             LTPanel endInput = new LTPanel("End");
             DefaultListModel<String> errorModel = new DefaultListModel<>();
             JList<String> errorList = new JList<>(errorModel);
+            //This is to make the error list more like an error log
+            //By not allowing the user to select errors
             errorList.setSelectionModel(new DefaultListSelectionModel() {
                 @Override
                 public void setSelectionInterval(int index0, int index1) {
@@ -199,6 +221,7 @@ public class DirectionFinder {
             JScrollPane scrollPane = new JScrollPane(errorList);
             scrollPane.setVisible(false);
 
+            //I wanted Errors and Warnings to have different colors in the list
             errorList.setCellRenderer(new DefaultListCellRenderer() {
                 @Override
                 public Component getListCellRendererComponent(
@@ -226,6 +249,7 @@ public class DirectionFinder {
             inputPanel.add(endInput);
             inputPanel.add(scrollPane);
 
+            //Made this a Leading FlowLayout to generalize all additions to the right side
             JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEADING));
             buttonPanel.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
             JButton calculate = new JButton("Calculate");
@@ -233,16 +257,12 @@ public class DirectionFinder {
             buttonPanel.add(calculate);
             buttonPanel.add(reset);
 
-            textPanel.add(inputPanel, BorderLayout.CENTER);
-            textPanel.add(buttonPanel, BorderLayout.SOUTH);
-
-            JPanel mapPanel = new JPanel();
-            mapPanel.setBackground(Color.decode("#F5F5DC"));
-
-            leftPanel.add(textPanel, BorderLayout.CENTER);
+            leftPanel.add(inputPanel, BorderLayout.CENTER);
+            leftPanel.add(buttonPanel, BorderLayout.SOUTH);
 
             JPanel rightPanel = new JPanel(new BorderLayout());
 
+            //Made the BearingText a JTextPane for WordWrap
             JTextPane bearingText = new JTextPane();
             bearingText.setFont(bearingText.getFont().deriveFont(25.0f));
             bearingText.setText("Enter Coordinates for Bearing");
@@ -251,14 +271,17 @@ public class DirectionFinder {
             bearingText.setOpaque(false);
             bearingText.setBorder(null);
 
+            //I chose the TextPane over TextArea to Center the Text
             StyledDocument doc = bearingText.getStyledDocument();
             SimpleAttributeSet center = new SimpleAttributeSet();
             StyleConstants.setAlignment(center, StyleConstants.ALIGN_CENTER);
             doc.setParagraphAttributes(0, doc.getLength(), center, false);
 
+            //Extra Precaution to make sure Text is centered
             JPanel wrapper = new JPanel(new BorderLayout());
             wrapper.add(bearingText, BorderLayout.CENTER);
 
+            //Result is Centered like the Text, never big enough to warrant WordWrap
             JLabel bearingResult = new JLabel("", SwingConstants.CENTER);
             bearingResult.setFont(bearingResult.getFont().deriveFont(25.0f));
 
@@ -284,6 +307,7 @@ public class DirectionFinder {
             });
 
             calculate.addActionListener(e -> {
+                //Pre-checking to avoid error and List caught errors
                 boolean sIsLatitude = Location.isLatitude(startInput.latitude.getText());
                 boolean sIsLongitude = Location.isLongitude(startInput.longitude.getText());
                 boolean eIsLatitude = Location.isLatitude(endInput.latitude.getText());
@@ -298,14 +322,17 @@ public class DirectionFinder {
                             startInput.latitude.getText(), startInput.longitude.getText());
                     Location end = Location.parseLocation(
                             endInput.latitude.getText(), endInput.longitude.getText());
+
                     if (sNameNotBlank && eNameNotBlank) {
                         start.setName(startInput.name.getText().trim());
                         end.setName(endInput.name.getText().trim());
                         bearingText.setText(String.format("%s to %s", start.getName(), end.getName()));
                     } else {
                         scrollPane.setVisible(true);
+                        //bearingText would just take up space if there are no names
                         bearingText.setVisible(false);
                     }
+
                     double bearing = Bearing.calculate(start, end);
                     bearingResult.setText(Bearing.format(bearing));
                     compass.setBearing(bearing);

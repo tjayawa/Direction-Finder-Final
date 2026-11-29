@@ -9,9 +9,11 @@ import java.util.prefs.Preferences;
 
 public class GoogleMaps {
 
+    //To get Apikey from Computer\HKEY_CURRENT_USER\Software\JavaSoft\Prefs\
     private static final Preferences prefs = Preferences.userNodeForPackage(SecretKeyManager.class);
     private static final String KEY_NAME = "MAP_GOOGLE_API_KEY";
 
+    //Tests apiKey given through GeoLocation Api and Places Api
     public static boolean testKey(String apiKey) throws Exception {
         if (apiKey == null) {
             return false;
@@ -76,7 +78,8 @@ public class GoogleMaps {
 
     public static Location findUser() throws RuntimeException {
         String apiKey = prefs.get(KEY_NAME, null);
-        if (apiKey == null ) {
+        //Final safeguard against no apiKey being present
+        if (apiKey == null) {
             throw new RuntimeException("Need Google API Key, Refer to GitHub");
         }
         String url = "https://www.googleapis.com/geolocation/v1/geolocate?key=" + apiKey;
@@ -94,6 +97,8 @@ public class GoogleMaps {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonPayLoad))
                 .build();
+
+        //Both Api needs internet to function and Both require GeoLocation
         HttpResponse<String> response;
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -111,11 +116,13 @@ public class GoogleMaps {
 
     public static ArrayList<Location> search(String item) throws Exception {
         String apiKey = prefs.get(KEY_NAME, null);
-        if (apiKey == null ) {
+        //Final safeguard against no apiKey being present
+        if (apiKey == null) {
             throw new RuntimeException("Need Google API Key, Refer to GitHub");
         }
         String url = "https://places.googleapis.com/v1/places/:searchText";
 
+        //Would throw an Internet Error before this methods search request
         Location user = GoogleMaps.findUser();
 
         String jsonPayLoad = String.format("""
