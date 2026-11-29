@@ -1,4 +1,7 @@
 import java.lang.String;
+/*
+Stores location to move a set of data around with real values
+ */
 public class Location {
 
     private double latitude;
@@ -61,6 +64,7 @@ public class Location {
         return false;
     }
 
+    //Artifact from MVP
     public static Location parseLocation(String location) throws IllegalArgumentException {
         if (location.matches("\\([+-]?(\\d+\\.\\d+), [+-]?(\\d+\\.\\d+)\\)")) {
             try {

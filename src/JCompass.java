@@ -4,7 +4,7 @@ import java.awt.geom.AffineTransform;
 
 public class JCompass extends JPanel {
 
-    private double bearing = 0.0; // This will give you angle based on North
+    private double bearing = 0.0;
 
     public JCompass() {
         setPreferredSize(new Dimension(300, 300));
@@ -29,13 +29,21 @@ public class JCompass extends JPanel {
         scene.drawString("E", centerX + radius - 20, centerY + 6);
         scene.drawString("W", centerX - radius + 10, centerY + 6);
 
+        //Saves the normal transform to readjust after rotation
         AffineTransform oldTransform = scene.getTransform();
 
+        //Simples drawing of the needles
         scene.translate(centerX, centerY);
         scene.rotate(Math.toRadians(bearing));
 
         int needleLength = radius - 35;
         int[] xNorth = {0, -10, 10};
+        /*
+        - As the canvas is in the Q4
+        - y-axis signs are flipped positive
+        - Scene is translated to center,
+        Program has to draw needle in negative direction
+        */
         int[] yNorth = {-needleLength, 0, 0};
         scene.setColor(Color.RED);
         scene.fillPolygon(xNorth, yNorth, 3);
