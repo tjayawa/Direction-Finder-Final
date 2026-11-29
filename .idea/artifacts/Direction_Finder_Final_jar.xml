@@ -1,0 +1,10 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="Direction-Finder-Final:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/Direction_Finder_Final_jar</output-path>
+    <root id="archive" name="Direction-Finder-Final.jar">
+      <element id="module-output" name="Direction-Finder-Final" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/com/formdev/flatlaf/3.8/flatlaf-3.8.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/org/json/json/20260814/json-20260814.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>

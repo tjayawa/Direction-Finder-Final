@@ -4,25 +4,27 @@ public class Location {
     private double latitude;
     private double longitude;
     private String name;
-
-    public Location(String name, double latitude, double longitude) throws IllegalArgumentException {
-        if ((latitude >= -90.0 && latitude <= 90.0) && (longitude >= -180.0 && longitude <= 180.0)) {
-            this.latitude = latitude;
-            this.longitude = longitude;
-            this.name = name;
-        } else {
-            throw new IllegalArgumentException();
-        }
-    }
+    private String address;
 
     public Location(double latitude, double longitude) throws IllegalArgumentException {
         if ((latitude >= -90.0 && latitude <= 90.0) && (longitude >= -180.0 && longitude <= 180.0)) {
             this.latitude = latitude;
             this.longitude = longitude;
             this.name = null;
+            this.address = null;
         } else {
             throw new IllegalArgumentException();
         }
+    }
+
+    public Location(double latitude, double longitude, String name) {
+        this(latitude, longitude);
+        this.name = name;
+    }
+
+    public Location(double latitude, double longitude, String name, String address) {
+        this(latitude, longitude, name);
+        this.address = address;
     }
 
     public double getLatitude() {return this.latitude;}
@@ -32,6 +34,32 @@ public class Location {
     public String getName() {return this.name;}
 
     public void setName(String name) {this.name = name;}
+
+    public String getAddress() {return this.address;}
+
+    public static boolean isLatitude(String input) {
+        try {
+            double l = Double.parseDouble(input.trim());
+            if (l >= -90.0 && l <= 90.0) {
+                return true;
+            }
+        } catch (NumberFormatException e) {
+
+        }
+        return false;
+    }
+
+    public static boolean isLongitude(String input) {
+        try {
+            double l = Double.parseDouble(input.trim());
+            if (l >= -180.0 && l <= 180.0) {
+                return true;
+            }
+        } catch (NumberFormatException e) {
+
+        }
+        return false;
+    }
 
     public static Location parseLocation(String location) throws IllegalArgumentException {
         if (location.matches("\\([+-]?(\\d+\\.\\d+), [+-]?(\\d+\\.\\d+)\\)")) {
@@ -47,6 +75,20 @@ public class Location {
                 throw new IllegalArgumentException();
             }
         } else {
+            throw new IllegalArgumentException();
+        }
+    }
+
+    public static Location parseLocation(String la, String lo) throws IllegalArgumentException {
+        try {
+            double latitude = Double.parseDouble(la.trim());
+            double longitude = Double.parseDouble(lo.trim());
+            if ((latitude >= -90.0 && latitude <= 90.0) && (longitude >= -180.0 && longitude <= 180.0)) {
+                return new Location(latitude, longitude);
+            } else {
+                throw new IllegalArgumentException();
+            }
+        } catch (NumberFormatException e) {
             throw new IllegalArgumentException();
         }
     }
