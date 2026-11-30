@@ -2,6 +2,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.prefs.Preferences;
 
+/*
+Literally only exists to handle user api key input
+ */
 public class SecretKeyManager {
     private static final Preferences prefs = Preferences.userNodeForPackage(SecretKeyManager.class);
     private static final String KEY_NAME = "MAP_GOOGLE_API_KEY";
