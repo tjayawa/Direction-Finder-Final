@@ -22,7 +22,7 @@ have no idea how to use them nor how to find the bearing.
 
   [Bearing]° [Compass Reference]
 
-![System diagram](doc/Diagram.png)
+![System Diagram](https://github.com/tjayawa/Direction-Finder-Final/blob/main/doc/DIagram.png)
 
 ## Tech Stack
 
